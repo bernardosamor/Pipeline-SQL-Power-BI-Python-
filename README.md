@@ -176,13 +176,14 @@ Para otimizar a experiência do usuário final e facilitar explorações, foi de
 
 * ** Dashboard Power BI: Overview Macro:**
 
-<img width="1301" height="728" alt="Overview Macro PBH" src="https://github.com/user-attachments/assets/f67ee734-0c28-455c-898d-921fbeca88fa" />
+<img width="1321" height="741" alt="{B708F8F4-EBBE-498A-9DC0-95F18330E8DA}" src="https://github.com/user-attachments/assets/67e40c4f-c94a-4b55-a710-5ee2de841068" />
+
 
 ---
 
 * ** Dashboard Power BI: Overview Bairro:**
 
-<img width="1304" height="722" alt="Overview Bairro PBH" src="https://github.com/user-attachments/assets/0cbda082-1769-42bd-9c29-bb5cddfb0766" />
+<img width="1317" height="740" alt="{DEE952FB-B463-428D-B5BB-D00B73DB2FF4}" src="https://github.com/user-attachments/assets/9aa0407a-bee0-4fca-ba9e-93191e08f3b4" />
 
 ---
 
