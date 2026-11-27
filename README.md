@@ -1,10 +1,10 @@
 # Pipeline-SQL-Power-BI-Python-
-Projeto criado para avaliar a construção de complexos imobiliários na cidade de Belo Horizonte, avaliando bairro a bairro para a escolha estratégica de custo e retorno financeiro rápido. Foram utilizados SQL para o tratamento bruto dos dados, Power BI para apresentação dos dados e Python para navegação inteligente pela base de dados (Text to SQL). Foi realizado um cálculo de tempo de Payback como driver de decisão para filtrar os 5 melhores bairros em uma base com 176 bairros totais. O bairro escolhido foi o Belvedere, com um payback mediano de 8,42 anos.
+Projeto criado para avaliar a construção de complexos imobiliários em Belo Horizonte, comparando bairro a bairro custo e retorno financeiro. Foram utilizados SQL (MySQL) para o tratamento dos dados, Power BI para a apresentação e Python para navegação inteligente na base (Text-to-SQL). Um cálculo simulado de tempo de payback serviu de driver de decisão para selecionar os 5 melhores bairros entre 44 bairros elegíveis (de 177 após a limpeza da base). O bairro escolhido foi o Belvedere, com payback mediano de 8,42 anos.
 
 # 🏢 Análise de Atratividade Imobiliária & Inteligência de Mercado — Belo Horizonte (PBH & Kaggle)
 
 ![Power BI](https://img.shields.io/badge/Power_BI-F2C94C?style=for-the-badge&logo=powerbi&logoColor=black)
-![SQL](https://img.shields.io/badge/SQL-336791?style=for-the-badge&logo=postgresql&logoColor=white)
+![SQL](https://img.shields.io/badge/MySQL-00000F?style=for-the-badge&logo=mysql&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![DAX](https://img.shields.io/badge/DAX-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)
 
@@ -12,69 +12,67 @@ Projeto criado para avaliar a construção de complexos imobiliários na cidade 
 
 ## 📌 Visão Geral do Projeto
 
-Este projeto tem como objetivo avaliar **atratividade e viabilidade de investimentos imobiliários na cidade de Belo Horizonte/MG**, definindo um Bairro com relação custo/retorno equilibrado. Para tal, cruzei dados públicos da Prefeitura de Belo Horizonte (PBH) com dados consolidados do mercado imobiliário (Kaggle).
+Este projeto tem como objetivo avaliar **atratividade e viabilidade de investimentos imobiliários na cidade de Belo Horizonte/MG**, buscando um bairro com relação custo/retorno equilibrada. Para isso, cruzei dados públicos da Prefeitura de Belo Horizonte (PBH) com dados do mercado imobiliário (Kaggle).
 
-A solução combina um **pipeline rigoroso de limpeza e harmonização em SQL**, um **dashboard executivo moderno no Power BI** (com suporte a matrizes de risco/retorno e análise de payback) e um **módulo interativo em Python utilizando Text-to-SQL**, que permite realizar consultas em linguagem natural no banco de dados imobiliário. 
+A solução combina um pipeline de limpeza e normalização em SQL, um dashboard no Power BI (com matriz de risco/retorno e análise de payback) e um módulo interativo em Python com Text-to-SQL, que permite consultar o banco em linguagem natural (protótipo).
 
 ---
 
 ## 🎯 Objetivos & Problemas de Negócio
 
 Meu objetivo foi selecionar um bairro. Para seleção ideal, precisei adaptar a amostra para se encaixar no intervalor de maior apelo comercial:
-* **Range ideal de custo mediano do m2**: Optei por um intervalo entre R$ 1.000 a 50.000, pensando em imóveis de alto padrão e eliminando aluguéis, outliers extremos. 
-* **Range de área(m2):** Limitei as consultas em SQL entre 20 a 360 m2, criando uma view. Este range foi definido ao segregar a base em intervalos de valores e pegando os espectros que concentram maiores ofertas.
-* **Amostra mínima:** Considerei apenas bairros com ao menos 20 anúncios e 10 endereços distintos.
-* **Definir critério para cálculo de Payback:** Consultando o Sinduscon-MG, optei por usar um CUB de R$ 3.137,48 para residências de alto nível (padrão R-8) e atualizado em Setembro de 2026. Definindo 20% do valor para o terreno e aluguel de 0,5%/mês. Este valor não considera a instalação de elevadores, ar-condicionado e outros custos adicionais. 
+* **Preço por m2**: Optei por um intervalo entre R$ 1.000 a 50.000, pensando em imóveis de alto padrão e eliminando aluguéis, outliers extremos. 
+* **Área(m2):** de 20 a menos de 360 m², aplicada em uma view SQL. O intervalo foi definido segregando a base em faixas de área e mantendo as que concentram a maior parte da oferta. O corte em 360 m² deixa de fora o pico de anúncios com exatamente 360 m², que é um tamanho padrão de lote.
+* **Amostra mínima:** apenas bairros com pelo menos 20 anúncios e 10 endereços distintos.
+* **Definir critério para cálculo de Payback:** CCUB de R$ 3.137,48 (Sinduscon-MG, residências de alto nível, padrão R-8, referência de setembro de 2026), 20% do valor para o terreno e aluguel de 0,5% ao mês. O cálculo não considera elevadores, ar-condicionado e outros custos adicionais.
+
+---
 
 ## 🛠️ Tratamento da Base
 
-Aplicando as adaptações comerciais, a base passou por uma redução no volume de anúncios:
+| Etapa | Regra | Anúncios | Variação | Bairros |
+| :--- | :---: | :---: | :---: | :---: |
+| Base Bruta | -- | 5.509 | -- | -- |
+| Remoção de duplicatas | mesmo endereço, preço quartos e vagas | 5.262 | -247 | -- |
+| Base tratada | preço/m² de R$ 1.000 a R$ 50.000 e área de 20 a < 360 m² | 4.712 | −550 | 177 |
+| Bairros elegíveis | ≥ 20 anúncios e ≥ 10 endereços distintos | 3.967 | −745 | 44 |
 
-* **Volume Bruto Inicial:** 5.509 anúncios coletados originalmente.
-* **Remoção de Duplicadas:** Queda para **5.262 anúncios** (-247) únicos.
-* **Filtrando quanto a custo do m2 e area:** 
-   * **Resultado:** **4.712 imóveis válidos** (-550) no total da base *(métrica apresentada nos indicadores globais do dashboard)*.
-
-### 🛠️ Critério de Elegibilidade para o Ranking de Oportunidades
-Para que um bairro seja considerado elegível na análise comparativa de *payback* e oportunidades, ele precisa cumprir as seguintes condições:
-* **Regra de Amostragem Mínima:** Apenas bairros com no mínimo 20 anúncios distribuídos em pelo menos 10 endereços distintos.
-* **Volume qualificado para o Ranking:** 3.967 anúncios (-1.542) distribuídos em 44 bairros.
+* Os **4.712 imóveis** são a base limpa (métrica de total apresentada nos indicadores do dashboard).
+* Os **3.967 anúncios em 44 bairros** representam o ranking de oportunidades (84,2% da base limpa).
 
 ---
 
 ## 💎 Justificando Resultado
 
-Escolhi o bairro Belvedere como ideal. Após passarem pelas regras de negócio, 5 bairros se destacam com os menores tempos de Payback:
+Escolhi o Belvedere. Depois das regras de negócio, cinco bairros apresentam os menores tempos de payback:
 
-1. Santo Agostinho: 7,49 anos para retorno de capital investido
-2. Savassi: 7,57 anos para retorno de capital investido
-3. Lourdes: 7,98 anos para retorno de capital investido
-4. **Belvedere:** 8,42 anos para retorno de capital investido
-5. Funcionários:8,56 anos para retorno de capital investido
+| Bairro | Payback Mediano (anos) | Preço mediano m2 | Oferta por 10k Habitantes | Oferta (anúncios) |
+| :--- | :---: | :---: | :---: | :---: |
+| Santo Agostinho | 7.49 | R$ 12.592,59 | 160,27 | 177 |
+| Savassi | 7.57 | R$ 12.352,43 | 124,04 | 170 |
+| Lourdes | 7.98 | R$ 11.266,67 | 196,39 | 347 |
+| Belvedere | 8.42 | R$ 10.273,97 | 111,18 | **87** |
+| Funcionários | 8,56 | R$ 10.000,00 | 249,68 | 232 |
 
-Aqui surge a pergunta: "Por que Belvedere e não Santo Agostinho se o driver de decisão foi o tempo de Payback?". Quando avaliei o comportamento dos 5 bairros perante as métricas definidas, algo fica destacado: 
+Aqui surge a dúvida: "Por que o Belvedere e não Santo Agostinho, se o driver de decisão foi o Payback?"
 
-| Bairro | Payback Mediano | Preço mediano m2 | Oferta per 10k Habitantes |
-| :--- | :---: | :---: | :---: |
-| Santo Agostinho | 7.49 | R$ 12.592,59 | 160,27 |
-| Savassi | 7.57 | R$ 12.352,43 | 124,04 |
-| Lourdes | 7.98 | R$ 11.266,67 | 196,39 |
-| Belvedere | 8.42 | R$ 10.273,97 | 111,18 |
-| Funcionários | 8,56 | R$ 10.000,00 | 249,68 |
+Os cinco bairros têm payback próximo (de 7,49 a 8,56 anos, uma diferença de pouco mais de 1 ano), **então usei a competição como critério de desempate:**
 
+* O Belvedere tem a menor oferta, tanto em anúncios (87, contra 170 da Savassi e 177 do Santo Agostinho) quanto por 10 mil habitantes (111,18, contra 124,04 da Savassi e 249,68 do Funcionários, cerca de 2,25x menos).
+* O m² do Belvedere é cerca de 18% mais barato que o do Santo Agostinho e está em patamar próximo ao do Funcionários (R$ 10.274 contra R$ 10.000).
+* **O custo da escolha:** o payback do Belvedere é 0,93 ano maior que o do Santo Agostinho (8,42 contra 7,49).
 
-Aqui 3 bairros se destacam, Santo Agostinho pelo menor payback, Belvedere e Funcionários pelos menores preços de m2. 
+Isso é relevante porque indica que um imóvel novo no Belvedere competiria com menos imóveis anunciados. Portanto, recomendo o investimento no bairro **Belvedere**.
 
-| Bairro          | Payback Mediano     | Preço mediano m2  | Oferta per 10k Habitantes |
-| :--- | :---: | :---: | :---: |
-| Santo Agostinho |      **7.49**       |  R$ 12.592,59     |           160,27          |
-| Belvedere       |      8,42           |  R$ 10.273.97     |           **111,18**      |
-| Funcionários    |      8,56           |  **R$ 10.000,00** |           249,68          |
-
-
-Porém, Santo Agostinho tem um custo de m2 18% maior que Belvedere e 21% menor que Funcionário, desclassificando-o. Belvedere e Funcionários tem um empate técnico em termos de preço do m2, mas ele apresenta menor tempo de Payback e Oferta per 10k Habitantes cerca de 2,25x menor. Isso é interessante pois mostra que um imóvel novo construído no Belvedere compete com muito menos imóveis que no Funcionários.
-
-Portanto, recomendo o investimento no bairro Belvedere.
+---
+## ⚠️ Limitações
+* **O payback é simulado.** Depende das premissas (CUB, 20% de terreno, aluguel de 0,5% ao mês) e não inclui custos adicionais de obra. Os valores servem para comparar bairros entre si, não como previsão de retorno.
+* **Preços de anúncio, não de transação.** A base reflete valores pedidos, que podem diferir dos valores efetivamente negociados.
+* **Oferta baixa pode significar baixa liquidez.** Menos concorrência é vantajosa, mas também pode indicar que o bairro tem pouca demanda ou pouco espaço para construir. Isso não foi avaliado.
+* **Fatores externos não considerados:** zoneamento e restrições de uso do solo (por exemplo, as relacionadas à Serra do Curral) e critérios de localização (hospitais, escolas, mobilidade).
+* **A amostra mínima exclui bairros:** apenas 44 dos 177 bairros (84,2% da base limpa) entram no ranking. Bairros com poucos anúncios ficam de fora, mesmo que possam ser boas oportunidades.
+* **A recomendação depende do critério de desempate escolhido (competição).** Com outro critério (por exemplo, menor payback), o resultado seria diferente: Santo Agostinho.
+* **O agente Text-to-SQL** é um protótipo que roda localmente e não teve a acurácia das respostas avaliada de forma sistemática.
 
 ---
 
@@ -83,31 +81,30 @@ Portanto, recomendo o investimento no bairro Belvedere.
 A etapa de tratamento em SQL resolveu desafios críticos de consistência de dados:
 
 * **Resolução de Problemas de Encoding:** Trata discrepâncias de codificação (e.g., `UTF-8` vs `ISO-8859-1`/`LATIN-1`) no import e cruzamento de tabelas, eliminando caracteres corrompidos (*mojibake*) nos nomes dos bairros.
-* **Padronização e Normalização de Bairros:** Aplicação de funções de substituição de acentos e caracteres especiais (`TRANSLATE`, `LOWER`, remoção de pontuação) para criar uma chave única de associação entre a base do Kaggle e a base oficial da PBH.
-* **Eliminação de Ambiguidades e Poluição:** Criação de *views* tratadas, onde houve exclusão de dados nulos, alinhamento de valores decimais para garantir que dados sem preenchimento ou irrelevantes para a decisão imobiliária sejam devidamente categorizados ou filtrados no nível analítico.
+* **Padronização e Normalização de Bairros:** substituição de acentos e caracteres especiais, LOWER e remoção de pontuação para criar uma chave única de associação entre a base do Kaggle e a base oficial da PBH.
+* **Views tratadas: exclusão de dados nulos e alinhamento de valores decimais, de forma que dados sem preenchimento ou irrelevantes para a decisão sejam categorizados ou filtrados no nível analítico..
 
 ---
 
 ## 📐 Modelagem de Dados & Métricas no Power BI
 
-O modelo de dados adota a arquitetura de **Star Schema** (Esquema Estrela), garantindo performance e escalabilidade. Para isso, reavaliei os relacionamentos das tabelas e criei uma tabela dimensão polida, a qual estabeleci, um relacionamento 1:Muitos (dim_Bairro -> Fato_Kaggle).
+O modelo de dados adota a arquitetura de **Star Schema** (Esquema Estrela). O modelo de dados adota a arquitetura de **Star Schema** (Esquema Estrela). Para isso, reavaliei os relacionamentos das tabelas e criei uma tabela dimensão polida, a qual estabeleci, um relacionamento 1:Muitos (dim_Bairro -> Fato_Kaggle).
 
 ### Destaques de DAX e Engenharia de KPIs:
-* **Payback Básico:** Calculado em cima dos valores mais atualizados so Sinduscon referentes a data de edição deste README (Setembro). Se aplica individualmente a cada bairro e é a base estrutural para o projeto, sendo a métrica que mede tempo em função de dinheiro investido e retorno do mesmo.
-* **Payback Mediano Cidade:** Payback aplicado em escala municipal, agindo como métrica de comparação na visão Macro x Bairro.
-* **Payback Filtrado:** Medida criada para remoção de outliers e baseada no Payback Mediano Cidade. Filtrei apenas valores menores que 35 para não poluir a análise com anúncios que pouco apelo comercial.
-* **Oferta 10k Habitantes:** Cálculo da oferta de imóveis por população nos bairros. Métrica criada para agir como desempate na escolha do bairro ideal.
-* **Rankings Dinâmicos Robustos:** Uso de tabelas calculadas em variáveis DAX (`FILTER` + `TOPN` + `CONCATENATEX`) para identificar visualmente o **#1 Bairro em Oportunidade** e **#1 Bairro em Oferta**, prevenindo empates incorretos provocados por dados residuais.
-
+* **Payback Básico:** calculado com os valores do Sinduscon-MG (referência de setembro de 2026). Aplica-se individualmente a cada bairro e é a base do projeto: mede o tempo de retorno em função do capital investido.
+* **Payback Mediano Cidade:** payback em escala municipal, usado como métrica de comparação entre a visão macro e a visão por bairro.
+* **Payback Filtrado:** medida criada para remover outliers a partir do Payback Mediano Cidade. Considera apenas valores menores que 35, para não poluir a análise com anúncios de pouco apelo comercial.
+* **Oferta 10k Habitantes:** oferta de imóveis em relação à população do bairro. Criada como critério de desempate na escolha do bairro.
+* **Rankings Dinâmicos Robustos:** tabelas calculadas em variáveis DAX (FILTER + TOPN + CONCATENATEX) para identificar o #1 Bairro em Oportunidade e o #1 Bairro em Oferta, evitando empates incorretos.
 ---
 
 ## 🤖 Módulo Python: Text-to-SQL 
 
-Para otimizar a experiência do usuário final e facilitar explorações, foi desenvolvido um agente em Python que converte perguntas em linguagem natural diretamente para instruções SQL.
-* **Confiabilidade da fonte:** Modelo utiliza o LLM Deepseek como fonte, sendo um código opensource e já testado no mercado, permitindo a integração.
+Agente em Python que converte perguntas em linguagem natural em instruções SQL, com interface em Streamlit.
+* **Modelo:** DeepSeek, executado localmente via Ollama.
 * **Interface Amigável:** Permite perguntas como *"Quais são os 5 bairros com menor preço por m²?"* ou *"Qual a oferta de imóveis de 3 quartos no Centro?"*.
-* **Geração Automática de Queries:** Mapeia a intenção da pergunta para o schema do banco de dados, retornando os resultados estruturados instantaneamente.
-* **Agilidade no Mapeamento:** Reduz a dependência da equipe de BI para responder a dúvidas operacionais pontuais do time de negócios, fazendo com que consultas sejam realizadas apenas com prompts.
+* **Geração Automática de Queries:** mapeia a pergunta para o schema da view e exibe a query SQL gerada e o resultado.
+* **Uso pretendido:** facilitar consultas pontuais sem depender de escrever SQL. É um protótipo local, sem avaliação sistemática de acurácia.
 
 ---
 ## 📊 Estrutura do Dashboard (Power BI)
@@ -135,11 +132,10 @@ Para otimizar a experiência do usuário final e facilitar explorações, foi de
 
 2. **Centralização de Regras de Negócio e Otimização DAX:**
    * ** Critério para escolha de Bairro ideal.
-      * Estipular limites de custo mediano de m2 para análise.
-      * Definir range de area_m2 para avaliação (optei por 20-360 m2).
-      * Balancear Oferta de imóveis por 10.000 habitantes com o custo mediano de m2.
+      * Limites de preço por m² para a análise.
+      * Faixa de area_m2 para avaliação (20 a menos de 360 m²)
+      * Balanço entre oferta de imóveis por 10 mil habitantes e custo do m².
    * Criação do repositório dedicado `_Medidas` para isolar toda a camada de cálculo.
-   * **Faxina & Refatoração:** Remoção de código morto, unificação de medidas redundantes de m² e uso de funções seguras (`DIVIDE` com tratamento de divisão por zero) para otimização do consumo de memória. Além decimais lidos 100× maiores no Power BI, tive que substituir ponto por vírgula antes de converter para decimal (Ex: 439000.00 apareceu como 43.900.000).
   
 3. **Migração para Star Schema ($1 : N$):**
    * **Existência de tabelas relacionais intermediárias que geravam ambiguidades nos relacionamentos e duplicidades de registros.
